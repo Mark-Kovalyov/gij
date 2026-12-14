@@ -19,10 +19,11 @@ metadata:
 type: Opaque
 stringData:
   influxdb-admin-username: admin
-  influxdb-admin-password: CHANGE_ME_use_a_long_unique_password
-  influxdb-admin-token: CHANGE_ME_use_a_long_random_token
+  # Okay!
+  influxdb-admin-password: ******
+  influxdb-admin-token: ********
   grafana-admin-user: admin
-  grafana-admin-password: CHANGE_ME_use_another_long_unique_password
+  grafana-admin-password: **********
 
 ---
 
