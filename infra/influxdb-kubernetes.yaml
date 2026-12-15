@@ -1,9 +1,3 @@
-# InfluxDB configuration for the observability namespace.
-# Replace the CHANGE_ME values before applying.
-# Requires a default StorageClass that supports ReadWriteOnce PVCs.
-
----
-
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -19,12 +13,8 @@ metadata:
 type: Opaque
 stringData:
   influxdb-admin-username: admin
-  # Okay!
-  influxdb-admin-password: ******
-  influxdb-admin-token: ********
-  grafana-admin-user: admin
-  grafana-admin-password: **********
-
+  influxdb-admin-password: **********
+  influxdb-admin-token: *********
 ---
 
 apiVersion: v1

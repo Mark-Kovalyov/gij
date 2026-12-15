@@ -6,6 +6,29 @@
 |InfluxDB	8086|HTTP    |Write/query API
 
 
+## Status
+
+- k3s - OK
+- nodes: Control Plane OK
+- pods (namespace=observability) (runs your application)
+  - grafana-77555fbdf5-dpp44                  1/1     Running     3 (45m ago)    21h
+  - influxdb-0                                1/1     Running     3 (45m ago)    22h
+- svc: (provides stable network access to your application)
+  - grafana    ClusterIP   10.43.127.166   <none>        3000/TCP   41h
+  - influxdb   ClusterIP   10.43.165.105   <none>        8086/TCP   41h
+- pvc (PersistentVolumeClaim) — provides persistent storage to your application.)
+  - grafana-data               Bound    pvc-7a3cc9be-973a-450c-857a-bd4dc3b41c09   2Gi        RWO            local-path     <unset>                 41h
+  - influxdb-data-influxdb-0   Bound    pvc-fefc8665-7380-4842-bebf-098191c02bd4   10Gi       RWO            local-path     <unset>                 22h
+- access:
+  ```
+  nohup kubectl port-forward -n observability svc/influxdb 8086:8086 > /tmp/influxdb-port-forward.log 2>&1 < /dev/null &
+  ```
+  $ nc -zv localhost 8086
+  Connection to localhost (127.0.0.1) 8086 port [tcp/*] succeeded!
+  $ nc -zv localhost 3000
+  nc: connect to localhost (127.0.0.1) port 3000 (tcp) failed: Connection refused
+  ```
+
 ## Check the k3s status:
 
 ```sh
@@ -50,7 +73,7 @@ observability   influxdb-0                                1/1     Running     2 
 ```sh
 kubectl get pods -n observability
 
-enot@forest:~/gij/infra$ kubectl get pods -n observability
+$ kubectl get pods -n observability
 NAME                      READY   STATUS    RESTARTS   AGE
 grafana-5b594bb56-bzjlf   1/1     Running   0          17m
 influxdb-0                1/1     Running   0          41m
@@ -58,7 +81,7 @@ influxdb-0                1/1     Running   0          41m
 
 ### SVC:
 ```sh
-enot@forest:~$ kubectl get svc -n observability
+$ kubectl get svc -n observability
 NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
 grafana    ClusterIP   10.43.127.166   <none>        3000/TCP   18h
 influxdb   ClusterIP   10.43.165.105   <none>        8086/TCP   18h
@@ -66,7 +89,7 @@ influxdb   ClusterIP   10.43.165.105   <none>        8086/TCP   18h
 
 ### PVC:
 ```sh
-enot@forest:~$ kubectl get pvc -n observability
+$ kubectl get pvc -n observability
 NAME                       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
 grafana-data               Bound    pvc-7a3cc9be-973a-450c-857a-bd4dc3b41c09   2Gi        RWO            local-path     <unset>                 18h
 influxdb-data-influxdb-0   Bound    pvc-590b761d-075c-45b0-b576-699fc4b949ec   10Gi       RWO            local-path     <unset>                 18h
@@ -75,6 +98,7 @@ influxdb-data-influxdb-0   Bound    pvc-590b761d-075c-45b0-b576-699fc4b949ec   1
 ## Start port forwarding:
 ```
 nohup kubectl port-forward -n observability svc/influxdb 8086:8086 > /tmp/influxdb-port-forward.log 2>&1 < /dev/null &
+nohup kubectl port-forward -n observability svc/grafana  3000:3000 > /tmp/grafana-port-forward.log 2>&1 < /dev/null &
 
 ```
 
