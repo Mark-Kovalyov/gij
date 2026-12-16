@@ -1,5 +1,27 @@
 NAMESPACE=observability
 
+check-all:
+	kubectl get pods -n $(NAMESPACE)
+	kubectl get svc -n $(NAMESPACE)
+	kubectl get pvc -n $(NAMESPACE)
+	@nc -z localhost 8086 && echo "InfluxDB: OPEN" || echo "InfluxDB: CLOSED"
+	@nc -z localhost 3000 && echo "Grafana: OPEN" || echo "Grafana: CLOSED"
+
+run-port-forward:
+	nohup kubectl port-forward -n $(NAMESPACE) svc/influxdb 8086:8086 > /tmp/influxdb-port-forward.log 2>&1 < /dev/null &
+	nohup kubectl port-forward -n $(NAMESPACE) svc/grafana  3000:3000 > /tmp/grafana-port-forward.log 2>&1  < /dev/null &
+
+show-environment:
+	@echo "Application:"
+	@echo "  NAMESPACE : $(NAMESPACE)"
+	@echo "Influx:"
+	@echo "  INFLUX_URL      : $(INFLUX_URL)"
+	@echo "  INFLUX_TOKEN    : $(INFLUX_TOKEN)"
+	@echo "  INFLUX_DATABASE : $(INFLUX_DATABASE)"
+	@echo "  INFLUX_ORG      : $(INFLUX_ORG)"
+	@echo "  INFLUX_BUCKET   : $(INFLUX_BUCKET)"
+	@echo "Grafana:"
+
 dry-run:
 	kubectl apply -f influxdb-kubernetes.yaml --dry-run=client
 	kubectl apply -f grafana-kubernetes.yaml  --dry-run=client
@@ -18,15 +40,6 @@ apply-inf:
 	
 apply-gra:
 	kubectl apply -f grafana-kubernetes.yaml
-	
-check-all:
-	kubectl get pods -n $(NAMESPACE)
-	kubectl get svc -n $(NAMESPACE)
-	kubectl get pvc -n $(NAMESPACE)
-
-run-port-forward:
-	nohup kubectl port-forward -n $(NAMESPACE) svc/influxdb 8086:8086 > /tmp/influxdb-port-forward.log 2>&1 < /dev/null &
-	nohup kubectl port-forward -n $(NAMESPACE) svc/grafana  3000:3000 > /tmp/grafana-port-forward.log 2>&1  < /dev/null &
 
 create-secrets:
 	kubectl create secret generic monitoring-credentials \

@@ -14,9 +14,18 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
         <io.micrometer.version>1.18.0</io.micrometer.version>
+        <slf4j.version>2.0.20</slf4j.version>
     </properties>
 
     <dependencies>
+        <!-- InfluxDB Java client -->
+        <dependency>
+            <groupId>org.influxdb</groupId>
+            <artifactId>influxdb-java</artifactId>
+            <version>2.25</version>
+        </dependency>
+
+        <!-- Micrometer dependencies -->
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-core</artifactId>
@@ -27,15 +36,17 @@
             <artifactId>micrometer-registry-influx</artifactId>
             <version>${io.micrometer.version}</version>
         </dependency>
+
+        <!-- Logging dependencies -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-            <version>2.0.20</version>
+            <version>${slf4j.version}</version>
         </dependency>
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
-            <version>1.5.21</version>
+            <version>1.6.8</version>
         </dependency>
 
     </dependencies>

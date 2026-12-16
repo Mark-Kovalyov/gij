@@ -111,14 +111,3 @@ kubectl logs -n observability statefulset/influxdb -f
 2026-12-14T12:44:14.345744201Z	info	found existing boltdb file, skipping setup wrapper	{"system": "docker", "bolt_path": "/var/lib/influxdb2/influxd.bolt"}
 ```
 
-### Where is phisical path for Influx database?
-
-```
-kubectl get pvc influxdb-data-influxdb-0 -n observability -o jsonpath='{.spec.volumeName}'; echo
-
-Then:
-
-kubectl get pv <PV_NAME> -o yaml
-```
-
-Look for spec.hostPath.path or spec.local.path
