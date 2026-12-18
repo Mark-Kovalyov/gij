@@ -1,4 +1,4 @@
-package mkovalev;
+package mkovalev.micrometer;
 
 import io.micrometer.core.instrument.Clock;
 import io.micrometer.core.instrument.Counter;

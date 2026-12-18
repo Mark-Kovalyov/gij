@@ -22,6 +22,11 @@ show-environment:
 	@echo "  INFLUX_BUCKET   : $(INFLUX_BUCKET)"
 	@echo "Grafana:"
 
+stop-all-in-namespace:
+	kubectl scale deployment --all -n $(NAMESPACE) --replicas=0	
+	# Why? 
+	kubectl scale statefulset influxdb -n observability --replicas=0
+
 dry-run:
 	kubectl apply -f influxdb-kubernetes.yaml --dry-run=client
 	kubectl apply -f grafana-kubernetes.yaml  --dry-run=client

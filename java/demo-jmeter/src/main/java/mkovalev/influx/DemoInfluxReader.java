@@ -1,4 +1,4 @@
-package mkovalev;
+package mkovalev.influx;
 
 import org.influxdb.InfluxDB;
 import org.influxdb.dto.Query;
@@ -8,11 +8,11 @@ public class DemoInfluxReader {
 
     static void main() {
 
-        String url = System.getenv().getOrDefault("INFLUX_URL", "http://localhost:8086");
+        String url = System.getenv().get("INFLUX_URL");
 
-        String database = System.getenv().getOrDefault("INFLUX_DATABASE", "demo");
+        String database = System.getenv().get("INFLUX_DATABASE");
 
-        try (InfluxDB influxDB = InfluxConnection.connect(url)) {
+        try (InfluxDB influxDB = InfluxUtils.connect(url)) {
 
             QueryResult result = influxDB.query(
                     new Query("SELECT * FROM hello_world ORDER BY time DESC LIMIT 1",

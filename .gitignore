@@ -1,4 +1,7 @@
 # Secret files
+
+.idea/
+
 secrets.env
 
 # Compiled class file

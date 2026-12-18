@@ -1,6 +1,7 @@
-package mkovalev;
+package mkovalev.influx;
 
 import org.influxdb.InfluxDB;
+import org.influxdb.InfluxDBException;
 import org.influxdb.dto.Point;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,32 +13,44 @@ public class DemoInfluxPusher {
 
     static final Logger logger = LoggerFactory.getLogger("demo-influx-pusher");
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         logger.info("Begin");
 
-        String token = System.getenv().get("INFLUX_TOKEN");
 
-        System.setProperty("INFLUX_TOKEN", token);
+        String token = System.getenv("INFLUX_TOKEN");
+        String url = System.getenv("INFLUX_URL");
 
-        String url = System.getenv().getOrDefault("INFLUX_URL", "http://localhost:8086");
+        logger.info("INFLUX_TOKEN: {}", token);
+        logger.info("INFLUX_URL: {}", url);
 
-        String database = System.getenv().getOrDefault("INFLUX_DATABASE", "observ");
+        String database = "demo_pusher";
 
         Random r = new Random();
 
-        try (InfluxDB influxDB = InfluxConnection.connect(url)) {
+        try (InfluxDB influxDB = InfluxUtils.connect(url)) {
             logger.info("InfluxDB version: " + influxDB.version()); // INFO: InfluxDB version: v2.7.12
             logger.info("Connected to InfluxDB at " + url);
             influxDB.setDatabase(database);
 
             for(int i = 0; i < 10; i++) {
-                logger.info("write point " + i);
+                double t = 23.0 + 10.0 * r.nextGaussian();
+                logger.info("write point {} with temperature {}", i, t);
                 influxDB.write(Point.measurement("temperature")
                         .time(System.currentTimeMillis(), TimeUnit.MILLISECONDS)
                         .tag("sensor", "1")
                         .tag("geo", "London")
-                        .addField("value", 23.0 + r.nextDouble() * 10.0)
+                        .addField("value", t)
                         .build());
+
+                double t2 = 29.0 + 5.0 * r.nextGaussian();
+                influxDB.write(Point.measurement("temperature")
+                        .time(System.currentTimeMillis(), TimeUnit.MILLISECONDS)
+                        .tag("sensor", "2")
+                        .tag("geo", "Toronto")
+                        .addField("value", t2)
+                        .build());
+
+
                 try {
                     Thread.sleep(500 + r.nextInt(2000));
                 } catch (InterruptedException e) {
@@ -45,6 +58,8 @@ public class DemoInfluxPusher {
                 }
             }
 
+        } catch (InfluxDBException ex) {
+            logger.error("Error writing to InfluxDB: " + ex.getMessage());
         }
         logger.info("End");
     }

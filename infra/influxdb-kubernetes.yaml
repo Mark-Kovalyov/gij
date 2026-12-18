@@ -13,8 +13,7 @@ metadata:
 type: Opaque
 stringData:
   influxdb-admin-username: admin
-  influxdb-admin-password: **********
-  influxdb-admin-token: *********
+  influxdb-admin-password: **************
 ---
 
 apiVersion: v1
@@ -54,7 +53,7 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: influxdb
-          image: influxdb:2.7
+          image: influxdb:2.10
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
